@@ -169,3 +169,20 @@ def add_review(request):
         "status": 200,
         "message": "Review posted successfully"
     })
+
+
+@csrf_exempt
+def logout_user(request):
+    from django.contrib.auth import logout
+
+    if request.method != "POST":
+        return JsonResponse(
+            {"status": 405, "message": "POST required"},
+            status=405
+        )
+
+    logout(request)
+    return JsonResponse({
+        "status": "Logged out",
+        "message": "Logout successful"
+    })
