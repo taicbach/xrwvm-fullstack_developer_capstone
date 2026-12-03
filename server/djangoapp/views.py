@@ -186,3 +186,32 @@ def logout_user(request):
         "status": "Logged out",
         "message": "Logout successful"
     })
+
+
+def get_cars(request):
+    from .models import CarMake, CarModel
+
+    makes = CarMake.objects.all()
+    models = CarModel.objects.select_related("car_make").all()
+
+    return JsonResponse({
+        "status": 200,
+        "CarMakes": [
+            {
+                "id": make.id,
+                "name": make.name,
+                "description": make.description
+            }
+            for make in makes
+        ],
+        "CarModels": [
+            {
+                "id": car.id,
+                "name": car.name,
+                "type": car.type,
+                "year": car.year,
+                "car_make": car.car_make.name
+            }
+            for car in models
+        ]
+    })
