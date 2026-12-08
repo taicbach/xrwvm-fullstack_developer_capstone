@@ -1,0 +1,38 @@
+
+name: Full Stack Capstone CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install frontend dependencies
+        working-directory: server/frontend
+        run: npm install --no-audit --no-fund
+
+      - name: Build React frontend
+        working-directory: server/frontend
+        run: npm run build
+
+      - name: Check Python syntax
+        run: python -m compileall -q server/djangoapp server/djangoproj
+
+      - name: Verify project files
+        run: |
+          test -f README.md
+          test -f server/manage.py
+          test -f server/frontend/build/index.html
+          echo "All CI checks passed"
